@@ -1,0 +1,67 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": "^26.13.1",
+    "npm": ">=12.2.3 <13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint . --max-warnings=0 --cache --cache-location node_modules/.cache/eslint/",
+    "lint:fix": "eslint . --max-warnings=0 --fix --cache --cache-location node_modules/.cache/eslint/",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "secrets:scan": "node scripts/secrets-scan.mjs",
+    "secrets:scan-history": "node scripts/secrets-scan.mjs --history",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.14.0",
+    "husky": "9.1.7",
+    "jsdom": "31.0.1",
+    "lint-staged": "17.6.3",
+    "prettier": "3.10.1",
+    "secretlint": "14.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "fsevents": false
+  },
+  "lint-staged": {
+    "*.{js,mjs,ts,tsx}": "eslint --max-warnings=0 --no-warn-ignored",
+    "*": [
+      "prettier --write --ignore-unknown",
+      "secretlint --no-gitignore --no-glob"
+    ]
+  }
+}

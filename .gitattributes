@@ -1,0 +1,46 @@
+# Normalise all text files to LF in the repo and working tree.
+* text=auto eol=lf
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.bmp binary
+*.tif binary
+*.tiff binary
+*.heic binary
+# SVG is text (XML) and stays diffable; it's covered by `* text=auto eol=lf`.
+
+# Fonts
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# Video & audio
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.m4v binary
+*.ogv binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+
+# Documents
+*.pdf binary
+
+# Archives
+*.zip binary
+*.gz binary
+*.tgz binary
+*.tar binary
+*.7z binary
+*.rar binary
+*.bz2 binary
+*.xz binary

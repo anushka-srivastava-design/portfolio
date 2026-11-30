@@ -1,0 +1,74 @@
+# CI backstop: local Git hooks can be bypassed, so every push to main is re-checked here.
+# No Dependabot / bots that create branches: this repo only uses main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check, build and scan for secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Keep in sync with the local toolchain (README → Requirements).
+      NPM_VERSION: 12.2.3
+      GITLEAKS_VERSION: 8.30.1
+      # sha256 of gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz from the official release checksums.
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Checkout (full history for the secret scan)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Use the same npm as local development
+        run: |
+          npm install --global "npm@${NPM_VERSION}"
+          node --version
+          npm --version
+
+      - name: Install dependencies (lockfile only)
+        run: npm ci
+
+      - name: format:check, typecheck, lint, test, build
+        run: npm run check
+
+      - name: Guard all tracked files (.env, keys, credentials, design files, >5 MB)
+        run: node scripts/guard-staged-files.mjs --tracked
+
+      - name: Install gitleaks CLI (verified checksum)
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks
+          sudo install -m 0755 "${RUNNER_TEMP}/gitleaks" /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: gitleaks, full Git history
+        run: npm run secrets:scan-history
+
+      - name: gitleaks, built dist/ (secrets inlined from env vars)
+        run: node scripts/secrets-scan.mjs --dist
+
+      - name: npm audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high

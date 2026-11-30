@@ -1,0 +1,32 @@
+/* Structural layout only. No visual design yet. */
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.header,
+.main,
+.footer {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navList {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.navList [aria-current='page'] {
+  font-weight: var(--font-weight-bold);
+}

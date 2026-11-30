@@ -1,0 +1,5 @@
+# Runs on every push (Husky runs this file with `sh -e`; any failure blocks the push).
+# Git passes <remote-name> <remote-url> as arguments and the refs on stdin.
+. "$(dirname "$0")/ensure-node.sh"
+
+node scripts/pre-push-checks.mjs "$@"

@@ -1,0 +1,11 @@
+# Generated / installed
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+.vite/
+package-lock.json
+
+# Husky's generated hook shims
+.husky/_/

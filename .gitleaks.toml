@@ -1,0 +1,11 @@
+# gitleaks configuration: https://github.com/gitleaks/gitleaks#configuration
+# Extends the full default rule set. Keep allowlists minimal; every entry needs a
+# comment explaining why it is safe. Prefer fixing the content over allowlisting.
+
+title = "portfolio gitleaks config"
+
+[extend]
+useDefault = true
+
+# No project-specific allowlists. gitleaks' default global allowlist already
+# skips node_modules/, .git/, lockfiles and common binary/image formats.
