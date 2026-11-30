@@ -102,6 +102,19 @@ If a secret is ever committed: **revoke or rotate it first**. Rewriting Git hist
 
 Any static host works (`npm run build`, then publish `dist/`). Because this is a client-side-routed SPA, the host **must have an SPA fallback**: every unknown path should serve `index.html` (e.g. Netlify `_redirects`: `/* /index.html 200`, Vercel `rewrites`, Cloudflare Pages does it by default). Without it, reloading `/work/project-one` returns a 404.
 
+### Vercel
+
+Deployed on Vercel from `main`. All build settings live in `vercel.json`:
+
+- **Install:** `npx --yes npm@12.2.3 ci`. Vercel's Node 26 image ships npm 11, which fails this project's `engines` check (`engine-strict`), so the install runs the same npm major as local and CI. Keep the version in sync with `NPM_VERSION` in `.github/workflows/ci.yml`.
+- **Build:** `npm run build` (type-check + Vite build), **output:** `dist`.
+- **SPA fallback:** rewrite `/(.*)` → `/index.html`. Real files (e.g. `/assets/*`, `/robots.txt`) are still served first. Unknown URLs show the app's 404 page with an HTTP 200 status.
+- **Headers:** hashed `/assets/*` are cached for a year (`immutable`), plus basic security headers. Add a Content-Security-Policy once fonts/analytics are decided.
+- **Node:** Vercel takes the major from `engines.node` (`^26.0.0`). `.nvmrc` pins the exact version locally and in CI.
+- **Dashboard:** import the repo, production branch `main`. No environment variables are needed. Any `VITE_*` variable you add there is public.
+
+Vercel builds don't wait for GitHub Actions and don't run lint, tests or secret scans. The pre-push hook and CI cover those.
+
 ## Project structure
 
 ```
